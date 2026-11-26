@@ -12,6 +12,19 @@ builder.Services.AddCors(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 var app = builder.Build();
+
+// Create the items table automatically on an empty database (e.g. a new cloud MySQL)
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        scope.ServiceProvider.GetRequiredService<ToDoDbContext>().Database.EnsureCreated();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine("Database init failed: " + ex.Message);
+    }
+}
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors();
